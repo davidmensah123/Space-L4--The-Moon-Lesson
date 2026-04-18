@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Moon - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+            /* Base font size set to 14pt */
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #334155;
+        }
+
+        .btn-action {
+            background-color: #6366f1;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-size: 11pt;
+        }
+
+        .btn-action:hover {
+            background-color: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .marker {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        .tick { color: #10b981; }
+        .cross { color: #ef4444; }
+
+        .input-text {
+            border-bottom: 2px solid #475569;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-weight: 600;
+            color: #818cf8;
+            padding: 4px 5px;
+            font-size: 12pt;
+        }
+
+        .feedback-note {
+            display: none;
+            font-size: 11pt;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #0f172a;
+            border-left: 4px solid #6366f1;
+        }
+
+        h1 { font-size: 3.5rem !important; }
+        h2 { font-size: 1.8rem !important; color: #818cf8; }
+        h4 { font-size: 1.2rem !important; font-weight: 700; }
+
+        .drop-zone {
+            min-height: 40px;
+            border: 2px dashed #475569;
+            border-radius: 0.5rem;
+            padding: 0.2rem 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            background: #1e293b;
+            min-width: 100px;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+
+        .drag-item {
+            background: white;
+            border: 1px solid #6366f1;
+            padding: 2px 8px;
+            border-radius: 0.5rem;
+            cursor: grab;
+            font-size: 10pt;
+            font-weight: 600;
+            margin: 4px;
+            display: inline-block;
+            color: black;
+        }
+
+        .orbit-path { fill: none; stroke: #334155; stroke-width: 1; stroke-dasharray: 4; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="font-extrabold text-indigo-400 mb-2 tracking-tighter uppercase">The Moon</h1>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-bold uppercase tracking-widest text-indigo-300">
+                <span>Satellite</span> • <span>Tidal Locking</span> • <span>Lunar Phases</span> • <span>Orbit</span>
+            </div>
+        </header>
+
+        <!-- Section 1: Illumination Starter -->
+        <section class="card border-l-8 border-indigo-500">
+            <h2 class="font-bold mb-4 underline decoration-indigo-800 underline-offset-8">1. Starter: Illumination</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <p>Objects in space are lit by stars. By looking at shadows, we can determine the source of light.</p>
+                    <div class="p-5 bg-indigo-900/30 rounded-2xl border border-indigo-500/30 text-sm">
+                        <p class="font-bold mb-2">Analysis Task:</p>
+                        <p class="mb-4">Observe the boulder in the diagram. Which direction is the light coming from and how do you know?</p>
+                        <textarea id="q-starter" class="input-text h-24 font-normal !text-[11pt]" placeholder="The light is coming from... because..."></textarea>
+                        <div class="flex items-center gap-2">
+                            <button onclick="checkAnswer('q-starter', ['left', 'shadow', 'right'])" class="btn-action mt-4">Check Reasoning</button>
+                            <!-- Added missing marker span to fix TypeError -->
+                            <span id="mark-q-starter" class="marker mt-4"></span>
+                        </div>
+                        <div id="fb-q-starter" class="feedback-note">The light is coming from the <b>left</b> because the <b>shadow</b> of the object is formed to the right.</div>
+                    </div>
+                </div>
+                <div class="bg-black p-8 rounded-3xl flex flex-col items-center border border-slate-800 shadow-inner">
+                    <svg viewBox="0 0 200 150" class="w-full h-auto">
+                        <!-- Sun light rays -->
+                        <g stroke="#facc15" stroke-width="1" opacity="0.6">
+                            <line x1="0" y1="40" x2="30" y2="40" />
+                            <line x1="0" y1="75" x2="30" y2="75" />
+                            <line x1="0" y1="110" x2="30" y2="110" />
+                        </g>
+                        <!-- Boulder -->
+                        <circle cx="100" cy="75" r="30" fill="#64748b" />
+                        <!-- Light side -->
+                        <path d="M100 45 A30 30 0 0 0 100 105 Z" fill="#94a3b8" />
+                        <!-- Shadow on ground -->
+                        <ellipse cx="145" cy="110" rx="40" ry="10" fill="#000" opacity="0.5" />
+                        <text x="100" y="140" text-anchor="middle" fill="white" font-size="8" font-weight="bold">BOULDER</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Characteristics of the Moon -->
+        <section class="card border-t-8 border-indigo-400">
+            <h2 class="font-bold mb-4 underline decoration-indigo-800 underline-offset-8">2. The Moon as a Satellite</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <p>The Moon is Earth's only <b>natural satellite</b>. While Earth has one, planets like Saturn have over 60!</p>
+                    <div class="grid grid-cols-1 gap-4 text-sm">
+                        <div class="p-4 bg-slate-800 rounded-xl border border-slate-700">
+                            <p><b>Gravity:</b> Does the moon have gravity? <b>Yes</b>, it is a massive object, though its gravity is only 1/6th of Earth's.</p>
+                        </div>
+                        <div class="p-4 bg-slate-800 rounded-xl border border-slate-700">
+                            <p><b>Rotation:</b> It takes the moon <b>28 days</b> to rotate around the Earth once (a lunar month).</p>
+                        </div>
+                        <div class="p-4 bg-indigo-900 text-white rounded-xl shadow-lg border border-indigo-400/30">
+                            <p><b>Tidal Locking:</b> We only ever see <b>one side</b> of the moon. This is because its rotation on its own axis takes the same amount of time as its orbit around Earth.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-black p-6 rounded-3xl flex flex-col items-center justify-center border border-slate-800">
+                    <h4 class="text-indigo-300 text-[10px] uppercase mb-4 tracking-widest">Earth-Moon System</h4>
+                    <svg viewBox="0 0 240 180" class="w-full h-auto overflow-visible">
+                        <circle cx="120" cy="90" r="30" fill="#3b82f6" /> <!-- Earth -->
+                        <text x="120" y="95" text-anchor="middle" fill="white" font-size="7" font-weight="bold">EARTH</text>
+                        
+                        <!-- Moon Orbit Path -->
+                        <circle cx="120" cy="90" r="65" class="orbit-path" />
+                        
+                        <!-- Moon -->
+                        <g id="tidal-lock-demo">
+                            <circle cx="185" cy="90" r="12" fill="#94a3b8" />
+                            <!-- Face/Marker to show lock -->
+                            <rect x="173" y="85" width="4" height="10" fill="#475569" />
+                            <text x="185" y="115" text-anchor="middle" fill="#94a3b8" font-size="6">MOON</text>
+                        </g>
+                    </svg>
+                    <p class="text-[9pt] text-slate-400 mt-4 italic text-center">Tidal locking ensures the same face always points toward Earth.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Lunar Cycle Simulation -->
+        <section class="card border-t-8 border-slate-600 bg-slate-900/50">
+            <h2 class="font-bold mb-6 underline decoration-slate-500 underline-offset-8">3. Phases of the Moon</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4">
+                    <p>As the moon orbits Earth, we see different amounts of the side lit by the Sun. These are called <b>Lunar Phases</b>.</p>
+                    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-sm">
+                        <h4 class="text-indigo-400 text-xs mb-2 uppercase">Orbit Simulator</h4>
+                        <div class="flex gap-4 mb-4">
+                            <button id="btn-auto-orbit" onclick="toggleAutoOrbit()" class="flex-1 btn-action !py-1 !text-[9pt]">Auto-Orbit OFF</button>
+                        </div>
+                        <label class="block text-[10px] font-bold uppercase mb-2 text-slate-400">Manual Moon Position:</label>
+                        <input type="range" id="moon-slider" min="0" max="360" value="0" class="w-full accent-indigo-500 mb-6" oninput="updateMoonOrbit()">
+                        
+                        <div class="p-3 bg-black rounded-xl border border-indigo-500/30">
+                            <p class="text-[10pt] font-bold text-indigo-300 uppercase mb-1">Current Phase:</p>
+                            <p id="phase-name" class="text-xl font-black text-white">New Moon</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-black p-8 rounded-3xl border border-slate-800 flex flex-col items-center">
+                    <div class="grid grid-cols-2 gap-8 w-full">
+                        <div class="text-center">
+                            <h4 class="text-[8pt] text-slate-500 uppercase mb-2">Overhead View</h4>
+                            <svg viewBox="0 0 160 160" class="w-full h-auto">
+                                <!-- Sunlight -->
+                                <g stroke="#facc15" stroke-width="1" opacity="0.3">
+                                    <line x1="160" y1="40" x2="140" y2="40" /><line x1="160" y1="80" x2="140" y2="80" /><line x1="160" y1="120" x2="140" y2="120" />
+                                </g>
+                                <circle cx="80" cy="80" r="15" fill="#3b82f6" />
+                                <circle cx="80" cy="80" r="60" class="orbit-path" />
+                                <g id="sim-moon-container">
+                                    <circle r="8" fill="#475569" />
+                                    <!-- Lit half always faces right (sun) -->
+                                    <path d="M0 -8 A8 8 0 0 1 0 8 Z" fill="#f1f5f9" />
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="text-center flex flex-col items-center">
+                            <h4 class="text-[8pt] text-slate-500 uppercase mb-2">As seen from Earth</h4>
+                            <div class="w-full aspect-square bg-slate-950 rounded-full border-4 border-slate-800 flex items-center justify-center overflow-hidden">
+                                <svg id="earth-view-svg" viewBox="-10 -10 20 20" class="w-3/4 h-3/4">
+                                    <circle r="10" fill="#1e293b" />
+                                    <path id="phase-path" d="" fill="#f1f5f9" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Plenary Cloze -->
+        <section class="card border-t-8 border-indigo-600 bg-slate-900 text-white">
+            <h2 class="text-indigo-400 font-extrabold mb-8 text-center uppercase tracking-tighter">Plenary Assessment</h2>
+            <div class="max-w-4xl mx-auto space-y-6 text-sm">
+                <div id="plenary-source" class="flex flex-wrap justify-center p-4 bg-indigo-950 rounded-2xl border border-indigo-900">
+                    <div class="drag-item" draggable="true" id="term-28">28</div>
+                    <div class="drag-item" draggable="true" id="term-one">one</div>
+                    <div class="drag-item" draggable="true" id="term-tidal">tidal</div>
+                    <div class="drag-item" draggable="true" id="term-rot">Rotation</div>
+                    <div class="drag-item" draggable="true" id="term-pha">phases</div>
+                    <div class="drag-item" draggable="true" id="term-new">new</div>
+                    <div class="drag-item" draggable="true" id="term-dark">dark</div>
+                    <div class="drag-item" draggable="true" id="term-full">full</div>
+                    <div class="drag-item" draggable="true" id="term-lit">lit</div>
+                    <div class="drag-item" draggable="true" id="term-half">half</div>
+                </div>
+
+                <div class="bg-indigo-950/40 p-8 rounded-2xl border border-indigo-900/50 space-y-6 leading-loose">
+                    <p>The moon takes <span class="drop-zone" id="dz-1"></span> days to rotate around the Earth. We only see <span class="drop-zone" id="dz-2"></span> side of the moon because it is in a <span class="drop-zone" id="dz-3"></span> lock.</p>
+                    
+                    <p>Due to the <span class="drop-zone" id="dz-4"></span> of the moon around the Earth at different points in a month we see different <span class="drop-zone" id="dz-5"></span>. When the moon is in between the sun and the earth we experience a <span class="drop-zone" id="dz-6"></span> moon where the side of the moon facing the earth is fully <span class="drop-zone" id="dz-7"></span> and when it is on the opposite side of the earth we experience a <span class="drop-zone" id="dz-8"></span> moon where the moon is fully <span class="drop-zone" id="dz-9"></span>.</p>
+                    
+                    <p>When the moon is a quarter way through its rotation we experience what we commonly call <span class="drop-zone" id="dz-10"></span> moon.</p>
+                </div>
+
+                <div class="text-center mt-10">
+                    <button onclick="checkPlenary()" class="btn-action bg-white !text-slate-900 px-16 py-4 text-xl font-extrabold uppercase hover:bg-indigo-50">Mark Assessment</button>
+                    <div id="plenary-result" class="mt-6 text-2xl font-bold text-indigo-400 h-10 text-center"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="py-12 text-center text-slate-500 text-xs uppercase tracking-widest border-t border-slate-800 mt-10">
+        <p>© 2026 Science Mastery Series • Space Module 4 • The Moon</p>
+    </footer>
+
+    <script>
+        // --- Simulation State ---
+        let autoOrbitActive = false;
+        let orbitInterval;
+
+        // --- Section 3: Moon Orbit & Earth View Logic ---
+        function updateMoonOrbit() {
+            const angleDeg = parseInt(document.getElementById('moon-slider').value);
+            const moonContainer = document.getElementById('sim-moon-container');
+            const phaseName = document.getElementById('phase-name');
+            const phasePath = document.getElementById('phase-path');
+            
+            // Overhead Orbit position
+            const angleRad = (angleDeg * Math.PI) / 180;
+            const x = 80 + 60 * Math.cos(angleRad);
+            const y = 80 + 60 * Math.sin(angleRad);
+            moonContainer.setAttribute('transform', `translate(${x}, ${y})`);
+
+            // Phase Logic (View from Earth)
+            let phase = "";
+            if (angleDeg < 10 || angleDeg > 350) phase = "New Moon";
+            else if (angleDeg >= 10 && angleDeg < 80) phase = "Waxing Crescent";
+            else if (angleDeg >= 80 && angleDeg < 100) phase = "First Quarter (Half Moon)";
+            else if (angleDeg >= 100 && angleDeg < 170) phase = "Waxing Gibbous";
+            else if (angleDeg >= 170 && angleDeg < 190) phase = "Full Moon";
+            else if (angleDeg >= 190 && angleDeg < 260) phase = "Waning Gibbous";
+            else if (angleDeg >= 260 && angleDeg < 280) phase = "Last Quarter (Half Moon)";
+            else phase = "Waning Crescent";
+
+            phaseName.innerText = phase;
+            drawMoonPhase(angleDeg);
+        }
+
+        function drawMoonPhase(angle) {
+            const path = document.getElementById('phase-path');
+            let normAngle = (angle % 360);
+            let illumination = Math.cos((normAngle * Math.PI) / 180); 
+            
+            let p = "";
+            if (normAngle <= 180) {
+                let sweep = illumination > 0 ? 0 : 1;
+                let rx = Math.abs(illumination) * 10;
+                p = `M 0 -10 A 10 10 0 0 1 0 10 A ${rx} 10 0 0 ${sweep} 0 -10`;
+            } else {
+                let sweep = illumination > 0 ? 1 : 0;
+                let rx = Math.abs(illumination) * 10;
+                p = `M 0 -10 A 10 10 0 0 0 0 10 A ${rx} 10 0 0 ${sweep} 0 -10`;
+            }
+            path.setAttribute('d', p);
+        }
+
+        function toggleAutoOrbit() {
+            autoOrbitActive = !autoOrbitActive;
+            const btn = document.getElementById('btn-auto-orbit');
+            const slider = document.getElementById('moon-slider');
+            
+            if (autoOrbitActive) {
+                btn.innerText = "Auto-Orbit ON";
+                btn.classList.add('!bg-red-600');
+                orbitInterval = setInterval(() => {
+                    let next = (parseInt(slider.value) + 1) % 361;
+                    slider.value = next;
+                    updateMoonOrbit();
+                }, 40);
+            } else {
+                btn.innerText = "Auto-Orbit OFF";
+                btn.classList.remove('!bg-red-600');
+                clearInterval(orbitInterval);
+            }
+        }
+
+        // --- Core Logic ---
+        function checkAnswer(id, keywords) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const val = el.value.toLowerCase();
+            const markId = "mark-" + id;
+            const fbId = "fb-" + id;
+            const isCorrect = keywords.every(kw => val.includes(kw));
+            
+            const markEl = document.getElementById(markId);
+            if (markEl) {
+                markEl.innerHTML = isCorrect ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>';
+            }
+            
+            const fbEl = document.getElementById(fbId);
+            if (fbEl) {
+                fbEl.style.display = 'block';
+            }
+        }
+
+        // --- Drag and Drop Logic ---
+        let draggedItem = null;
+        document.querySelectorAll('.drag-item').forEach(item => {
+            item.addEventListener('dragstart', () => { draggedItem = item; item.style.opacity = '0.5'; });
+            item.addEventListener('dragend', () => { draggedItem = null; item.style.opacity = '1'; });
+        });
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', e => e.preventDefault());
+            zone.addEventListener('drop', () => {
+                if (draggedItem) {
+                    if (zone.children.length > 0) document.getElementById('plenary-source').appendChild(zone.children[0]);
+                    zone.appendChild(draggedItem);
+                    zone.style.borderColor = '#6366f1';
+                }
+            });
+        });
+
+        function checkPlenary() {
+            const sol = { 
+                'dz-1':'term-28', 'dz-2':'term-one', 'dz-3':'term-tidal', 
+                'dz-4':'term-rot', 'dz-5':'term-pha', 'dz-6':'term-new', 
+                'dz-7':'term-dark', 'dz-8':'term-full', 'dz-9':'term-lit', 'dz-10':'term-half' 
+            };
+            let score = 0;
+            for (let id in sol) {
+                const zone = document.getElementById(id);
+                if (zone.children.length > 0 && zone.children[0].id === sol[id]) {
+                    score++;
+                    zone.style.borderColor = '#10b981';
+                } else {
+                    zone.style.borderColor = '#ef4444';
+                }
+            }
+            document.getElementById('plenary-result').innerText = `Final Score: ${score}/10`;
+        }
+
+        window.onload = () => {
+            updateMoonOrbit();
+        };
+    </script>
+</body>
+</html>
